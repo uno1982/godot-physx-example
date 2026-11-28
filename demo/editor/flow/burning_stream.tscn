@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bj15skgwot1pe" path="res://demo/editor/fluid/flamethrower_liquid.tscn" id="1_stream"]
+[ext_resource type="Script" path="res://demo/common/fluid_fire_feed.gd" id="2_feed"]
+
+[node name="BurningStream" instance=ExtResource("1_stream")]
+
+[node name="PhysXFlow3D" type="PhysXFlow3D" parent="."]
+cell_size = 0.06
+max_blocks = 2048
+buoyancy = 1.0
+smoke_fade = 1.0
+collision_range = 15.0
+floor_enabled = true
+emission_strength = 8.0
+smoke_color = Color(0.22, 0.2, 0.19, 1)
+
+[node name="FirePoints" type="PhysXFlowPointEmitter3D" parent="."]
+temperature = 1.0
+fuel = 1.0
+smoke = 0.0
+substeps = 2
+
+[node name="FireFeed" type="Node" parent="."]
+script = ExtResource("2_feed")
+fluid_path = NodePath("../Camera3D/Muzzle")
+emitter_path = NodePath("../FirePoints")
