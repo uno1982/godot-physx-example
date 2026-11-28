@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://bj15skgwot1pe" path="res://demo/editor/fluid/flamethrower_liquid.tscn" id="1_stream"]
-[ext_resource type="Script" path="res://demo/common/fluid_fire_feed.gd" id="2_feed"]
 
 [node name="BurningStream" instance=ExtResource("1_stream")]
 
@@ -16,12 +15,8 @@ emission_strength = 8.0
 smoke_color = Color(0.22, 0.2, 0.19, 1)
 
 [node name="FirePoints" type="PhysXFlowPointEmitter3D" parent="."]
+source = NodePath("../Camera3D/Muzzle")
 temperature = 1.0
 fuel = 1.0
 smoke = 0.0
 substeps = 2
-
-[node name="FireFeed" type="Node" parent="."]
-script = ExtResource("2_feed")
-fluid_path = NodePath("../Camera3D/Muzzle")
-emitter_path = NodePath("../FirePoints")
