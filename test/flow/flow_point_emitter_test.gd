@@ -6,15 +6,19 @@ extends SceneTree
 #   - smoke along the left half of the arc (at every 4th point);
 #   - none along the right half (its points carry smoke 0) and none under the arc (no points there);
 #   - none at z = 0 (the node's offset is applied);
+#   - a second cloud (the same arc, all smoke, 5 m behind) feeds too: each cloud has its own SDK luid, which they
+#     once shared, so only the last one fed the gas;
 #   - clear_points() leaves the emitter with no points.
 # Needs a window (headless has no RenderingDevice):
 #   godot --path . --script res://test/flow/flow_point_emitter_test.gd
 
 const N := 41
 const OFFSET := Vector3(0, 0, 5)
+const OFFSET2 := Vector3(0, 0, -5)
 
 var _flow: Node3D
 var _emitter: Node3D
+var _emitter2: Node3D
 var _tick := 0
 var _pass := true
 
@@ -58,6 +62,12 @@ func _initialize() -> void:
 		smokes.append(2.0 if i < N / 2 else 0.0)
 	_emitter.set_points(pts)
 	_emitter.set_point_smokes(smokes)
+	_emitter2 = ClassDB.instantiate("PhysXFlowPointEmitter3D")
+	_emitter2.position = OFFSET2
+	_emitter2.temperature = 0.0
+	_emitter2.smoke = 2.0
+	root.add_child(_emitter2)
+	_emitter2.set_points(pts)
 
 
 func _check(label: String, ok: bool, detail: String) -> void:
@@ -87,6 +97,10 @@ func _physics_process(_delta: float) -> bool:
 		_check("no smoke along the right half (per-point smoke 0)", right_max < 0.1 * left_min, "max %.3f" % right_max)
 		_check("no smoke under the arc", under < 0.1 * left_min, "%.3f" % under)
 		_check("nothing at z = 0 (node offset applied)", unshifted < 0.1 * left_min, "%.3f" % unshifted)
+		var second_min := 1e9
+		for i in range(2, N - 1, 4):
+			second_min = minf(second_min, _flow.sample_smoke(OFFSET2 + _arc(float(i) / float(N - 1))))
+		_check("a second cloud feeds too (own luid)", second_min > 0.2, "min %.3f" % second_min)
 		_emitter.clear_points()
 		_check("clear_points()", _emitter.get_point_count() == 0, str(_emitter.get_point_count()))
 		print("[flow_points] ", "PASS" if _pass else "FAIL")
