@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://d1sev3qnp55b7"]
+
+[ext_resource type="PackedScene" uid="uid://yoso4troe51j" path="res://demo/editor/rendering/gi_courtyard_night.tscn" id="1_ktpvs"]
+
+[node name="SkyCourtyardNight" type="Node3D" unique_id=172777413]
+
+[node name="GICourtyardNight" parent="." unique_id=487030218 instance=ExtResource("1_ktpvs")]
+
+[node name="PhysXLightShafts3D" parent="GICourtyardNight/Sun" parent_id_path=PackedInt32Array(487030218, 1799117130) index="2" unique_id=2121626763]
+shaft_bloom_scale = 2.15
+shaft_bloom_threshold = 2.0
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=1273455358]
+environment = NodePath("../GICourtyardNight/WorldEnvironment")
+moon = NodePath("../GICourtyardNight/Sun")
+moon_energy = 0.15
+moon_tint = Color(0.68, 0.78, 1, 1)
+moon_disk_size = 1.707
+moon_glow = 1.4
+cloud_type = 2
+cloud_coverage = 0.67
+cloud_altitude = 7.81
+cloud_scale = 2.8
+wind = Vector2(120, 10)
+cloud_fade_distance = 24.2
+volumetric_clouds = true
+cloud_thickness = 2.04
+cloud_density = 0.28
+cloud_shadows = true
+cloud_bottom_softness = 0.15
+cloud_top_roundness = 0.5
+cloud_erosion = 0.4
+cloud_stretch = 1.5
+cloud_bottom_density = 0.2
+cirrus_coverage = 0.25
+
+[editable path="GICourtyardNight"]

@@ -1,0 +1,215 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_0g0df"]
+background_mode = 2
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0krqp"]
+albedo_color = Color(0.32, 0.38, 0.25, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ixugv"]
+material = SubResource("StandardMaterial3D_0krqp")
+size = Vector2(600, 600)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kgwbt"]
+albedo_color = Color(0.7113948, 0.5525, 0.85, 1)
+roughness = 0.23362374
+
+[sub_resource type="BoxMesh" id="BoxMesh_qi0yw"]
+size = Vector3(1.863014, 4.53535, 2.8008056)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpvns"]
+albedo_color = Color(0.85, 0.62526435, 0.5525, 1)
+roughness = 0.45783067
+
+[sub_resource type="SphereMesh" id="SphereMesh_v1hxg"]
+radius = 0.6964692
+height = 1.3929384
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tv1fb"]
+albedo_color = Color(0.84677625, 0.5525, 0.85, 1)
+roughness = 0.552926
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mfj55"]
+height = 4.6274595
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_00evs"]
+albedo_color = Color(0.5699761, 0.5525, 0.85, 1)
+roughness = 0.4270906
+
+[sub_resource type="BoxMesh" id="BoxMesh_j841y"]
+size = Vector3(2.91577, 4.0869513, 2.0844862)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtwmc"]
+albedo_color = Color(0.5525, 0.6441005, 0.85, 1)
+roughness = 0.8456386
+
+[sub_resource type="SphereMesh" id="SphereMesh_h4r7n"]
+radius = 1.4467554
+height = 2.8935108
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejfyd"]
+albedo_color = Color(0.85, 0.7069457, 0.5525, 1)
+roughness = 0.21118116
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_o1mq7"]
+height = 2.6120288
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y6h6j"]
+albedo_color = Color(0.5796718, 0.85, 0.5525, 1)
+roughness = 0.35035568
+
+[sub_resource type="BoxMesh" id="BoxMesh_w45va"]
+size = Vector3(1.9544177, 2.7347417, 2.6182756)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m0v5w"]
+albedo_color = Color(0.75053954, 0.85, 0.5525, 1)
+roughness = 0.31117415
+
+[sub_resource type="SphereMesh" id="SphereMesh_p5rbe"]
+radius = 0.9695744
+height = 1.9391488
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hklg5"]
+albedo_color = Color(0.5839922, 0.85, 0.5525, 1)
+roughness = 0.23707615
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8k6nx"]
+height = 7.745856
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kqao0"]
+albedo_color = Color(0.85, 0.5525, 0.7377785, 1)
+roughness = 0.69124156
+
+[sub_resource type="BoxMesh" id="BoxMesh_q24es"]
+size = Vector3(2.7542183, 1.6261423, 2.9979925)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_00v8c"]
+albedo_color = Color(0.5525, 0.85, 0.63097644, 1)
+roughness = 0.45664626
+
+[sub_resource type="SphereMesh" id="SphereMesh_it3dd"]
+radius = 0.57143253
+height = 1.1428651
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ijv1d"]
+albedo_color = Color(0.82880014, 0.85, 0.5525, 1)
+roughness = 0.54715264
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_di3n2"]
+height = 6.755576
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8scy3"]
+albedo_color = Color(0.5525, 0.85, 0.8455444, 1)
+roughness = 0.75291574
+
+[sub_resource type="BoxMesh" id="BoxMesh_ewcca"]
+size = Vector3(1.6730506, 4.686919, 2.4991565)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d2ood"]
+albedo_color = Color(0.85, 0.7321518, 0.5525, 1)
+roughness = 0.45796955
+
+[sub_resource type="SphereMesh" id="SphereMesh_b4lgq"]
+radius = 0.5524648
+height = 1.1049296
+
+[node name="SkyCheap" type="Node3D" unique_id=811116623]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1773939799]
+environment = SubResource("Environment_0g0df")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=311661219]
+shadow_enabled = true
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1146406192]
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=203857720]
+mesh = SubResource("PlaneMesh_ixugv")
+
+[node name="Shapes" type="Node3D" parent="." unique_id=1047235647]
+
+[node name="Shape0" type="MeshInstance3D" parent="Shapes" unique_id=1701225356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.38804, 2.267675, 0)
+material_override = SubResource("StandardMaterial3D_kgwbt")
+mesh = SubResource("BoxMesh_qi0yw")
+
+[node name="Shape1" type="MeshInstance3D" parent="Shapes" unique_id=1172053647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.092064, 0.6964692, 5.791657)
+material_override = SubResource("StandardMaterial3D_rpvns")
+mesh = SubResource("SphereMesh_v1hxg")
+
+[node name="Shape2" type="MeshInstance3D" parent="Shapes" unique_id=1166335899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.04377, 2.3137298, 12.023002)
+material_override = SubResource("StandardMaterial3D_tv1fb")
+mesh = SubResource("CylinderMesh_mfj55")
+
+[node name="Shape3" type="MeshInstance3D" parent="Shapes" unique_id=422139531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0266018, 2.0434756, 13.02265)
+material_override = SubResource("StandardMaterial3D_00evs")
+mesh = SubResource("BoxMesh_j841y")
+
+[node name="Shape4" type="MeshInstance3D" parent="Shapes" unique_id=2132694134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.310684, 1.4467554, 8.14049)
+material_override = SubResource("StandardMaterial3D_wtwmc")
+mesh = SubResource("SphereMesh_h4r7n")
+
+[node name="Shape5" type="MeshInstance3D" parent="Shapes" unique_id=989039264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.812959, 1.3060144, 12.697956)
+material_override = SubResource("StandardMaterial3D_ejfyd")
+mesh = SubResource("CylinderMesh_o1mq7")
+
+[node name="Shape6" type="MeshInstance3D" parent="Shapes" unique_id=1341183397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.771824, 1.3673708, 5.3375173)
+material_override = SubResource("StandardMaterial3D_y6h6j")
+mesh = SubResource("BoxMesh_w45va")
+
+[node name="Shape7" type="MeshInstance3D" parent="Shapes" unique_id=608910859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.515549, 0.9695744, 1.2117451e-15)
+material_override = SubResource("StandardMaterial3D_m0v5w")
+mesh = SubResource("SphereMesh_p5rbe")
+
+[node name="Shape8" type="MeshInstance3D" parent="Shapes" unique_id=878003029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.344127, 3.872928, -4.061359)
+material_override = SubResource("StandardMaterial3D_hklg5")
+mesh = SubResource("CylinderMesh_8k6nx")
+
+[node name="Shape9" type="MeshInstance3D" parent="Shapes" unique_id=1804785104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.044679, 0.81307113, -14.102038)
+material_override = SubResource("StandardMaterial3D_kqao0")
+mesh = SubResource("BoxMesh_q24es")
+
+[node name="Shape10" type="MeshInstance3D" parent="Shapes" unique_id=261706051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0104556, 0.57143253, -13.248108)
+material_override = SubResource("StandardMaterial3D_00v8c")
+mesh = SubResource("SphereMesh_it3dd")
+
+[node name="Shape11" type="MeshInstance3D" parent="Shapes" unique_id=1832302904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.343797, 3.377788, -10.466218)
+material_override = SubResource("StandardMaterial3D_ijv1d")
+mesh = SubResource("CylinderMesh_di3n2")
+
+[node name="Shape12" type="MeshInstance3D" parent="Shapes" unique_id=1519633591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.048319, 2.3434596, -10.941023)
+material_override = SubResource("StandardMaterial3D_8scy3")
+mesh = SubResource("BoxMesh_ewcca")
+
+[node name="Shape13" type="MeshInstance3D" parent="Shapes" unique_id=1389423954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9594183, 0.5524648, -4.746611)
+material_override = SubResource("StandardMaterial3D_d2ood")
+mesh = SubResource("SphereMesh_b4lgq")
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=1147633760]
+sun = NodePath("../Sun")
+drive_sun_direction = true
+time_of_day = 16.5
+day_length = 2.0
+moon = NodePath("../Moon")
+moon_phase = 0.42
+clouds_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=623541938]
+transform = Transform3D(1, 0, 0, 0, 0.9975641, -0.06975647, 0, 0.06975647, 0.9975641, 0, 2.5, 30)

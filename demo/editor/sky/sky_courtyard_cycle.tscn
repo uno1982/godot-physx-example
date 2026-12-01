@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://bcoksgv2v1scx"]
+
+[ext_resource type="PackedScene" uid="uid://dqpb1u3o70o6g" path="res://demo/editor/rendering/gi_courtyard.tscn" id="1_0l36h"]
+[ext_resource type="Texture2D" uid="uid://d24864ovq4uhe" path="res://demo/common/textures/lens_dirt.png" id="2_dirt"]
+
+[sub_resource type="PhysXLensFlareSettings" id="PhysXLensFlareSettings_moon"]
+threshold_range = 1.15
+ghost_intensity = 0.13
+ghost_chroma_shift = 0.2
+ghost_scales = PackedFloat32Array(-2.51, 5.295, -5, 10, 0.7, -0.4, -0.625, -1.35)
+halo_intensity = 1.59
+halo_compression = 0.19
+halo_chroma_shift = -0.083
+
+[node name="SkyCourtyardCycle" type="Node3D" unique_id=2138943815]
+
+[node name="GICourtyard" parent="." unique_id=487030218 instance=ExtResource("1_0l36h")]
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=385143211]
+shadow_enabled = true
+
+[node name="LensDirt" type="PhysXLensDirt3D" parent="Moon" unique_id=1170223405]
+dirt_texture = ExtResource("2_dirt")
+intensity = 8.79
+threshold = 0.26
+
+[node name="LensFlare" type="PhysXLensFlare3D" parent="Moon" unique_id=1170223406]
+settings = SubResource("PhysXLensFlareSettings_moon")
+
+[node name="PhysXLightShafts3D" type="PhysXLightShafts3D" parent="Moon" unique_id=1170223407]
+ray_length = 2.0
+edge_fade = 0.2
+shaft_bloom_scale = 2.63
+shaft_bloom_threshold = 2.5
+shaft_bloom_tint = Color(0.6, 0.72, 1, 1)
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=1433197933]
+sun = NodePath("../GICourtyard/Sun")
+environment = NodePath("../GICourtyard/WorldEnvironment")
+sun_disk_size = 1.373
+drive_sun_direction = true
+time_of_day = 6.5
+day_length = 4.0
+latitude = 55.0
+day_of_year = 80
+north_heading = 180.0
+moon = NodePath("../Moon")
+moon_energy = 0.3
+moon_tint = Color(0.68, 0.78, 1, 1)
+moon_disk_size = 1.5
+cloud_coverage = 0.5
+wind = Vector2(120, 20)
+volumetric_clouds = true
+cloud_density = 0.38
+cloud_shadows = true
+cirrus_type = 2
+cirrus_coverage = 0.25
+cirrus_halo = 0.24

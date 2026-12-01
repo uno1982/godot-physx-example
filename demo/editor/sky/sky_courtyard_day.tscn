@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://demo/editor/rendering/gi_courtyard.tscn" id="1_ynees"]
+
+[node name="SkyCourtyardDay" type="Node3D" unique_id=267231124]
+
+[node name="GICourtyard" parent="." unique_id=487030218 instance=ExtResource("1_ynees")]
+
+[node name="Sun" parent="GICourtyard" index="1" unique_id=1799117130]
+transform = Transform3D(-0.8, 0.38567257, -0.45962667, 0, 0.7660445, 0.64278764, 0.59999996, 0.51423013, -0.6128356, -30, 29, -40)
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=879209511]
+sun = NodePath("../GICourtyard/Sun")
+environment = NodePath("../GICourtyard/WorldEnvironment")
+cloud_coverage = 0.55
+wind = Vector2(60, 20)
+volumetric_clouds = true
+cloud_shadows = true
+
+[editable path="GICourtyard"]

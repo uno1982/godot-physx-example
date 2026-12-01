@@ -122,6 +122,15 @@ viewport gizmo and inspector, then press Play.
 | `gi_cornell_box.tscn` | Experimental: PXTGI in the Cornell box (one light under the ceiling, no ambient light, so everything but the direct light is bounce light). `G` PXTGI / Godot's SDFGI / none, `B` debug views, `M` multi-bounce. Forward+ only. |
 | `gi_tunnel.tscn` | Experimental: PXTGI walking from light into dark: a sunlit room and a closed tunnel off it, sky ambient light and auto exposure on. Walk slowly down the tunnel and look down: it should stay dark (PXTGI used to carry the room's sky light in with the camera). `G` PXTGI / Godot's SDFGI / none, `B` debug views, `M` multi-bounce, `E` auto exposure, `R` back to the room. Forward+ only. |
 
+**`sky/`**
+
+| Scene | What it shows |
+| --- | --- |
+| `sky_cheap.tscn` | `PhysXSkyAtmosphere3D` at its cheapest: a physically based sky over a two-minute day, from late afternoon through sunset to a starry night and back. The sun and moon lights are placed and colored by the sky, and the cheap cloud layer (no volumetric clouds) drifts with the wind. Forward+ and Mobile. |
+| `sky_courtyard_day.tscn` | The PXTGI courtyard (`rendering/gi_courtyard.tscn`, same keys) under `PhysXSkyAtmosphere3D` with volumetric clouds and cloud shadows, at a low sun: the clouds drift fast enough to watch their shadows pass over the courtyard, with the light shafts, lens effects and PXTGI all on. Forward+ only (PXTGI). |
+| `sky_courtyard_night.tscn` | The PXTGI courtyard by moonlight (`rendering/gi_courtyard_night.tscn`, same keys) under `PhysXSkyAtmosphere3D`: a full moon with its face, stars, moonlit volumetric clouds and cirrus, the green emissive box lighting the walls through PXTGI, lens flare, lens dirt and light shafts on (the shafts bloom only from the bright core of the moon). Forward+ only (PXTGI). |
+| `sky_courtyard_cycle.tscn` | The PXTGI courtyard through a whole day: `PhysXSkyAtmosphere3D` runs a 4-minute clock (starting mid-afternoon), moving the sun and a moon, with volumetric clouds and their shadows, cirrus, lens flare, lens dirt and light shafts on. Sunset, a moonlit night with stars, then dawn. The arrow keys don't move the sun here (the clock does). Forward+ only (PXTGI). |
+
 ### `demo/editor/flow/` — NVIDIA Flow
 
 Each flow is a `PhysXFlow3D` (the simulation, how it looks) fed by
