@@ -2,10 +2,10 @@ extends SceneTree
 
 # PhysXSkyAtmosphere3D.cloud_shadows: overcast volumetric clouds (coverage 1) over a wide ground, seen from 40 m up.
 #   - with cloud_shadows off the ground is as bright as the sun makes it;
-#   - on, the ground is clearly darker (under the cloud deck), and the sun light itself is dimmed by the cloud over
-#     the camera but stays visible (hiding it would make PXTGI rebuild its lights);
+#   - on, the ground is clearly darker (under the cloud deck); the sun light's energy isn't touched (the shadow is
+#     per spot, wherever the camera is), but geometry's own shadows fade under the cloud (its shadow opacity);
 #   - strength 0 leaves it as with shadows off; the sky above isn't touched;
-#   - at midnight the moon light is dimmed by the cloud over the camera the same way (the shadows follow the moon).
+#   - at midnight the ground is shadowed from the moon the same way (the shadows follow the moon).
 # Needs a window (headless has no RenderingDevice):
 #   godot --path . --script res://test/gpu/sky_cloud_shadow_test.gd
 
@@ -93,11 +93,12 @@ func _process(_delta: float) -> bool:
 			var m := _measure()
 			_check("overcast shadow darkens the ground", m.x < _off_ground * 0.85, "%.3f -> %.3f" % [_off_ground, m.x])
 			_check("the sky isn't shadowed", absf(m.y - _off_sky) < 0.03, "%.3f -> %.3f" % [_off_sky, m.y])
-			_check("the sun light is dimmed, not hidden", _sun.light_energy < _off_energy * 0.2 and _sun.visible, "energy %.3f -> %.3f, visible %s" % [_off_energy, _sun.light_energy, _sun.visible])
+			_check("the sun light isn't touched", is_equal_approx(_sun.light_energy, _off_energy) and _sun.visible, "energy %.3f -> %.3f, visible %s" % [_off_energy, _sun.light_energy, _sun.visible])
+			_check("geometry's shadows fade under the cloud", _sun.shadow_opacity < 0.5, "shadow opacity %.3f" % _sun.shadow_opacity)
 			_sky.cloud_shadow_strength = 0.0
 		250:
 			var m := _measure()
-			_check("strength 0: as with shadows off", absf(m.x - _off_ground) < 0.02, "%.3f vs %.3f" % [m.x, _off_ground])
+			_check("strength 0: as with shadows off", absf(m.x - _off_ground) < 0.02 and is_equal_approx(_sun.shadow_opacity, 1.0), "%.3f vs %.3f, shadow opacity %.3f" % [m.x, _off_ground, _sun.shadow_opacity])
 			# Midnight, full moon high in the south: shadows off first, for the moon light's clear-sky energy.
 			_moon = DirectionalLight3D.new()
 			_sky.get_parent().add_child(_moon)
@@ -106,10 +107,11 @@ func _process(_delta: float) -> bool:
 			_sky.cloud_shadow_strength = 1.0
 			_sky.cloud_shadows = false
 		300:
-			_off_energy = _moon.light_energy
+			_off_ground = _measure().x
 			_sky.cloud_shadows = true
 		350:
-			_check("night: the moon light is dimmed, not hidden", _off_energy > 0.0 and _moon.light_energy < _off_energy * 0.2 and _moon.visible, "energy %.3f -> %.3f, visible %s" % [_off_energy, _moon.light_energy, _moon.visible])
+			var m := _measure()
+			_check("night: the moonlit ground is shadowed", _off_ground > 0.0 and m.x < _off_ground * 0.95, "%.4f -> %.4f" % [_off_ground, m.x])
 			print("[cloud_shadow] ", "PASS" if _pass else "FAIL")
 			quit(0 if _pass else 1)
 	return false
