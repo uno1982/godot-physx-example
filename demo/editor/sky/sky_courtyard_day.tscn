@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://msgcwwbvf46o"]
 
-[ext_resource type="PackedScene" path="res://demo/editor/rendering/gi_courtyard.tscn" id="1_ynees"]
+[ext_resource type="PackedScene" uid="uid://dqpb1u3o70o6g" path="res://demo/editor/rendering/gi_courtyard.tscn" id="1_ynees"]
 
 [node name="SkyCourtyardDay" type="Node3D" unique_id=267231124]
 
@@ -16,5 +16,6 @@ cloud_coverage = 0.55
 wind = Vector2(60, 20)
 volumetric_clouds = true
 cloud_shadows = true
+cloud_shadow_strength = 1.0
 
 [editable path="GICourtyard"]

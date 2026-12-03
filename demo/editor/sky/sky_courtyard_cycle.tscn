@@ -53,6 +53,7 @@ wind = Vector2(120, 20)
 volumetric_clouds = true
 cloud_density = 0.38
 cloud_shadows = true
+cloud_shadow_strength = 0.82
 cirrus_type = 2
 cirrus_coverage = 0.25
 cirrus_halo = 0.24

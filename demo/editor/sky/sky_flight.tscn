@@ -1,0 +1,172 @@
+[gd_scene format=3 uid="uid://ctct01yknmrty"]
+
+[ext_resource type="Script" uid="uid://e7lufqpfst6" path="res://demo/editor/sky/sky_flight.gd" id="1_fly"]
+[ext_resource type="Texture2D" uid="uid://d24864ovq4uhe" path="res://demo/common/textures/lens_dirt.png" id="2_lm3jl"]
+[ext_resource type="PackedScene" path="res://demo/common/plane.tscn" id="2_plane"]
+[ext_resource type="Script" uid="uid://bm7xdpv63vo8c" path="res://demo/common/vehicle_chase_camera.gd" id="3_chase"]
+
+[sub_resource type="Environment" id="Environment_fly"]
+background_mode = 2
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = false
+fog_density = 4e-05
+fog_aerial_perspective = 1.0
+fog_sky_affect = 0.0
+volumetric_fog_enabled = false
+volumetric_fog_density = 0.002
+volumetric_fog_anisotropy = 0.24
+volumetric_fog_length = 128.45
+
+[sub_resource type="PhysXLensFlareSettings" id="PhysXLensFlareSettings_tpjba"]
+threshold_range = 1.15
+ghost_intensity = 0.13
+ghost_chroma_shift = 0.2
+ghost_scales = PackedFloat32Array(-2.51, 5.295, -5, 10, 0.7, -0.4, -0.625, -1.35)
+halo_intensity = 1.59
+halo_compression = 0.19
+halo_chroma_shift = -0.083
+
+[sub_resource type="StandardMaterial3D" id="Ground_mat"]
+albedo_color = Color(0.3, 0.36, 0.24, 1)
+
+[sub_resource type="PlaneMesh" id="Ground_mesh"]
+material = SubResource("Ground_mat")
+size = Vector2(400000, 400000)
+subdivide_width = 127
+subdivide_depth = 127
+
+[sub_resource type="WorldBoundaryShape3D" id="Ground_shape"]
+
+[sub_resource type="StandardMaterial3D" id="Rock_mat"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+
+[sub_resource type="CylinderMesh" id="Peak_tall"]
+material = SubResource("Rock_mat")
+top_radius = 0.0
+bottom_radius = 2600.0
+height = 3800.0
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Peak_mid"]
+material = SubResource("Rock_mat")
+top_radius = 0.0
+bottom_radius = 2000.0
+height = 2600.0
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Peak_low"]
+material = SubResource("Rock_mat")
+top_radius = 0.0
+bottom_radius = 1400.0
+height = 1500.0
+radial_segments = 24
+rings = 1
+
+[node name="SkyFlight" type="Node3D" unique_id=1413121086]
+script = ExtResource("1_fly")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=368694325]
+environment = SubResource("Environment_fly")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2115299351]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.8660254, 0, -0.8660254, 0.5, 0, 100, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 8192.0
+
+[node name="LensDirt" type="PhysXLensDirt3D" parent="Sun" unique_id=1557063805]
+dirt_texture = ExtResource("2_lm3jl")
+intensity = 8.79
+threshold = 0.26
+
+[node name="LensFlare" type="PhysXLensFlare3D" parent="Sun" unique_id=1712665062]
+settings = SubResource("PhysXLensFlareSettings_tpjba")
+
+[node name="PhysXLightShafts3D" type="PhysXLightShafts3D" parent="Sun" unique_id=539783715]
+ray_length = 1.48
+edge_fade = 1.0
+shaft_bloom_scale = 0.78
+shaft_bloom_threshold = 1.69
+shaft_bloom_tint = Color(0.6, 0.72, 1, 1)
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=1011847886]
+sun = NodePath("../Sun")
+environment = NodePath("../WorldEnvironment")
+sun_disk_size = 1.5
+drive_sun_direction = true
+time_of_day = 8.18
+latitude = 4.0
+cloud_coverage = 0.5
+cloud_altitude = 1.92
+wind = Vector2(20, 8)
+volumetric_clouds = true
+cloud_thickness = 1.5
+cloud_density = 0.5
+cloud_multiple_scattering = 0.5
+cloud_depth_aware = true
+cloud_shadows = true
+cloud_shadow_strength = 0.81
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=417051176]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=660854716]
+mesh = SubResource("Ground_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=551817876]
+shape = SubResource("Ground_shape")
+
+[node name="Peaks" type="Node3D" parent="." unique_id=1162130051]
+
+[node name="Peak1" type="MeshInstance3D" parent="Peaks" unique_id=217030026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7100, 1900, 0)
+mesh = SubResource("Peak_tall")
+
+[node name="Peak2" type="MeshInstance3D" parent="Peaks" unique_id=1228562147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2000, 1300, -6000)
+mesh = SubResource("Peak_mid")
+
+[node name="Peak3" type="MeshInstance3D" parent="Peaks" unique_id=1269497351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12500, 1300, 5000)
+mesh = SubResource("Peak_mid")
+
+[node name="Peak4" type="MeshInstance3D" parent="Peaks" unique_id=1847678179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3000, 750, 4000)
+mesh = SubResource("Peak_low")
+
+[node name="Peak5" type="MeshInstance3D" parent="Peaks" unique_id=746630629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9500, 1900, -9500)
+mesh = SubResource("Peak_tall")
+
+[node name="Peak6" type="MeshInstance3D" parent="Peaks" unique_id=317840695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15500, 750, -2000)
+mesh = SubResource("Peak_low")
+
+[node name="Plane" parent="." unique_id=404288393 instance=ExtResource("2_plane")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2500, 1200, 0)
+max_speed = 90.0
+
+[node name="ChaseCamera" type="Node3D" parent="." unique_id=591844459]
+physics_interpolation_mode = 2
+script = ExtResource("3_chase")
+target_path = NodePath("../Plane")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="ChaseCamera" unique_id=1502704478]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+collision_mask = 0
+spring_length = 7.0
+
+[node name="Camera3D" type="Camera3D" parent="ChaseCamera/SpringArm3D" unique_id=2071325195]
+current = true
+far = 150000.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=652571295]
+
+[node name="Label" type="Label" parent="HUD" unique_id=1273217830]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1400.0
+offset_bottom = 90.0
