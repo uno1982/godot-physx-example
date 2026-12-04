@@ -37,7 +37,8 @@ shaft_bloom_tint = Color(0.6, 0.72, 1, 1)
 [node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=1433197933]
 sun = NodePath("../GICourtyard/Sun")
 environment = NodePath("../GICourtyard/WorldEnvironment")
-sun_disk_size = 1.373
+sun_disk_size = 2.661
+sun_disk_intensity = 0.5
 drive_sun_direction = true
 time_of_day = 6.5
 day_length = 4.0

@@ -12,6 +12,8 @@ transform = Transform3D(-0.8, 0.38567257, -0.45962667, 0, 0.7660445, 0.64278764,
 [node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=879209511]
 sun = NodePath("../GICourtyard/Sun")
 environment = NodePath("../GICourtyard/WorldEnvironment")
+sun_disk_size = 1.687
+sun_disk_intensity = 0.5
 cloud_coverage = 0.55
 wind = Vector2(60, 20)
 volumetric_clouds = true
