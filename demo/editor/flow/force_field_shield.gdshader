@@ -1,7 +1,10 @@
 shader_type spatial;
 // The force field: an additive glow on a sphere. A rim where the view grazes it, a faint hexagon grid, and where the
 // fire hits it (impact_point, impact_strength from force_field.gd) a hot spot and rings running out from it.
-render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+// Added light: premultiplied alpha with ALPHA 0 is the same as blend_add, but leaves the frame's alpha alone, which
+// PhysXFlow3D's transparent_sorting Split reads as the transparent geometry's coverage (blend_add would add to it).
+// force_field_shield_depth.gdshader, its next pass, writes the near side's depth for Split to sort the fire against.
+render_mode blend_premul_alpha, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec3 shield_color : source_color = vec3(0.25, 0.65, 1.0);
 uniform vec3 hot_color : source_color = vec3(1.0, 0.45, 0.12);
@@ -48,4 +51,5 @@ void fragment() {
 
 	vec3 col = shield_color * (rim + lit_grid + rings * 0.6) + hot_color * (hot * 1.6 + rings * 0.5);
 	ALBEDO = col;
+	ALPHA = 0.0;
 }
