@@ -6,7 +6,6 @@ extends Camera3D
 # currently captured -- same pattern as this session's other aim rigs, just
 # toggling PhysXParticleFluid3D.emitting instead of a gas emitter's enabled.
 
-const FlyCamera = preload("res://demo/common/fly_camera.gd")
 
 @export var fly_speed := 8.0
 @export var fluid_path: NodePath

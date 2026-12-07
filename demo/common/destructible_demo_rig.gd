@@ -25,7 +25,6 @@ extends CharacterBody3D
 # that, redundant at best (see destructible_demo.tscn's own staticsphere for
 # the intended pattern: only it carries groups=["destructible"]).
 
-const FirstPersonCharacter = preload("res://demo/common/first_person_character.gd")
 
 @export var bomb_damage := 8.0
 @export var bomb_min_radius := 0.5

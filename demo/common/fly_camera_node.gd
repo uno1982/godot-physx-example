@@ -4,8 +4,6 @@ extends Camera3D
 # to look). Delegates to FlyCamera (demo/common/fly_camera.gd) -- this file
 # stays a thin adapter, not a second copy of the movement/look logic.
 
-const FlyCamera = preload("res://demo/common/fly_camera.gd")
-
 @export var fly_speed := 8.0
 
 var _fly: FlyCamera

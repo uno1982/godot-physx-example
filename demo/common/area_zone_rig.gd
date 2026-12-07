@@ -8,7 +8,6 @@ extends Camera3D
 # mesh and updates an on-screen label so the trigger is visually obvious
 # without reading the console.
 
-const FlyCamera = preload("res://demo/common/fly_camera.gd")
 
 @export var fly_speed := 8.0
 @export var probe_path: NodePath

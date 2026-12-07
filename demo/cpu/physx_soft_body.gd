@@ -20,7 +20,6 @@ const COLORS := [
 	Color(0.9, 0.7, 0.3), Color(0.7, 0.45, 0.85), Color(0.4, 0.8, 0.78),
 ]
 
-const FlyCamera = preload("res://demo/common/fly_camera.gd")
 
 var _count := 24
 var _batch := 24 # blobs per F / per number-key drop
