@@ -1,0 +1,227 @@
+[gd_scene format=3 uid="uid://c1kfj0tuo5g5n"]
+
+[ext_resource type="Script" uid="uid://dy6r2gon5gs7y" path="res://demo/editor/water/flowing_water.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://be1f4f7bvq105" path="res://demo/common/boat/boat.tscn" id="boat"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("Sky_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+tonemap_mode = 3
+ssr_enabled = true
+ssao_enabled = true
+glow_enabled = true
+glow_normalized = true
+glow_bloom = 0.1
+fog_enabled = true
+fog_light_color = Color(0.6, 0.69, 0.79, 1)
+fog_sun_scatter = 0.12
+fog_density = 0.002
+fog_sky_affect = 0.3
+
+[sub_resource type="Shader" id="GroundShader"]
+code = "shader_type spatial;
+
+// The ground's heights (r, meters), one texel a meter, as the HeightMapShape3D holds them.
+uniform sampler2D heights : filter_nearest;
+// The water over the ground (PhysXFlowingWater3D.get_state_texture(): r surface height, g depth), and the grid it covers.
+uniform sampler2D water_state : hint_default_black, filter_linear, repeat_disable;
+uniform vec2 water_grid_center = vec2(0.0);
+uniform float water_grid_size = 128.0;
+// Under water the ground fades toward absorption_color with depth, as the lake demo's floor does.
+uniform vec4 absorption_color : source_color = vec4(0.012, 0.07, 0.12, 1.0);
+uniform float absorption_density : hint_range(0.0, 2.0) = 0.55;
+// Caustics (PhysXFlowingWater3D.add_caustics_receiver() keeps these up to date), as the lake demo's floor has them.
+uniform sampler2D caustics_tex : hint_default_black, filter_linear;
+uniform vec3 caustics_origin = vec3(0.0);
+uniform vec3 caustics_light_right = vec3(1.0, 0.0, 0.0);
+uniform vec3 caustics_light_up = vec3(0.0, 0.0, 1.0);
+uniform vec3 caustics_sun_direction = vec3(-0.35, -1.0, -0.25);
+uniform float caustics_half_extent = 10.0;
+uniform float caustics_filter_radius = 1.5;
+uniform float caustics_surface_fade_depth = 0.4;
+uniform float caustic_strength = 1.5;
+
+varying float height;
+varying float steep;
+varying vec3 world_pos;
+varying vec3 world_normal;
+// Caustic light for this pixel, added in light() where the sun's shadow is known.
+varying vec3 v_caustic;
+
+float h(ivec2 p) {
+	return texelFetch(heights, clamp(p, ivec2(0), ivec2(128)), 0).r;
+}
+
+void vertex() {
+	ivec2 p = ivec2(round(VERTEX.xz + 64.0));
+	VERTEX.y = h(p);
+	NORMAL = normalize(vec3(h(p - ivec2(1, 0)) - h(p + ivec2(1, 0)), 2.0, h(p - ivec2(0, 1)) - h(p + ivec2(0, 1))));
+	height = VERTEX.y;
+	steep = 1.0 - NORMAL.y;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+
+float sample_caustics(vec2 uv) {
+	vec2 o = caustics_filter_radius / vec2(textureSize(caustics_tex, 0));
+	float c = texture(caustics_tex, uv).r * 4.0;
+	c += (texture(caustics_tex, uv + vec2(o.x, 0.0)).r + texture(caustics_tex, uv - vec2(o.x, 0.0)).r + texture(caustics_tex, uv + vec2(0.0, o.y)).r + texture(caustics_tex, uv - vec2(0.0, o.y)).r) * 2.0;
+	c += texture(caustics_tex, uv + o).r + texture(caustics_tex, uv - o).r + texture(caustics_tex, uv + vec2(o.x, -o.y)).r + texture(caustics_tex, uv + vec2(-o.x, o.y)).r;
+	return c / 16.0;
+}
+
+void fragment() {
+	vec3 grass = vec3(0.12, 0.22, 0.06);
+	vec3 sand = vec3(0.42, 0.36, 0.25);
+	vec3 dirt = vec3(0.26, 0.18, 0.11);
+	vec3 rock = vec3(0.3, 0.29, 0.27);
+	vec3 c = mix(sand, grass, smoothstep(0.6, 1.6, height));
+	c = mix(c, dirt, smoothstep(0.08, 0.2, steep));
+	c = mix(c, rock, smoothstep(0.3, 0.5, steep));
+	vec4 water = texture(water_state, (world_pos.xz - water_grid_center) / water_grid_size + 0.5);
+	float under = water.g > 0.01 ? max(water.r - world_pos.y, 0.0) : 0.0;
+	float absorption = 1.0 - exp(-absorption_density * under);
+	c = mix(c, absorption_color.rgb, absorption);
+	vec3 rel = world_pos - caustics_origin;
+	vec2 uv = vec2(dot(rel, caustics_light_right), dot(rel, caustics_light_up)) / (caustics_half_extent * 2.0) + 0.5;
+	v_caustic = vec3(0.0);
+	if (under > 0.0 && all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
+		float incidence = max(dot(normalize(world_normal), -normalize(caustics_sun_direction)), 0.0);
+		// G: whether this spot's sunlight came through water at all.
+		float through_water = clamp(texture(caustics_tex, uv).g, 0.0, 1.0);
+		v_caustic = vec3(sample_caustics(uv) * incidence * smoothstep(0.0, caustics_surface_fade_depth, under) * through_water) * caustic_strength * (1.0 - absorption * 0.85);
+	}
+	ALBEDO = c;
+	ROUGHNESS = 0.95;
+}
+
+void light() {
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// Shadowed like the sunlight itself.
+		SPECULAR_LIGHT += v_caustic * ATTENUATION * LIGHT_COLOR / PI;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="GroundMat"]
+shader = SubResource("GroundShader")
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(128, 128)
+subdivide_width = 127
+subdivide_depth = 127
+
+[sub_resource type="SphereShape3D" id="BallShape"]
+radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="BallMat"]
+albedo_color = Color(0.85, 0.25, 0.2, 1)
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+material = SubResource("BallMat")
+radius = 0.6
+height = 1.2
+
+[sub_resource type="BoxShape3D" id="CrateShape"]
+size = Vector3(1.6, 1, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="CrateMat"]
+albedo_color = Color(0.72, 0.5, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="CrateMesh"]
+material = SubResource("CrateMat")
+size = Vector3(1.6, 1, 1.6)
+
+[node name="FlowingWater" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7, -0.49, 0.52, 0, 0.73, 0.68, -0.71, -0.48, 0.51, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 250.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.8, -0.27, 0.53, 0, 0.89, 0.45, -0.6, -0.36, 0.71, 34, 26, 62)
+current = true
+far = 1000.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+material_override = SubResource("GroundMat")
+custom_aabb = AABB(-64, -10, -64, 128, 30, 128)
+mesh = SubResource("GroundMesh")
+
+[node name="Water" type="PhysXFlowingWater3D" parent="."]
+cell_size = 0.5
+body_ripple_damping = 0.6
+edge_mode = 2
+
+[node name="RiverSource" type="PhysXWaterSource3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 3, -56)
+rate = 6.0
+radius = 3.0
+
+[node name="Boat" parent="." instance=ExtResource("boat")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.8, 48)
+
+[node name="Floaters" type="Node3D" parent="."]
+
+[node name="Ball" type="RigidBody3D" parent="Floaters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.3, 46)
+mass = 100.0
+can_sleep = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Ball"]
+shape = SubResource("BallShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Ball"]
+mesh = SubResource("BallMesh")
+
+[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Ball"]
+water_surface_path = NodePath("../../../Water")
+sample_points = PackedVector3Array(0.35, 0, 0, -0.35, 0, 0, 0, 0.35, 0, 0, -0.35, 0, 0, 0, 0.35, 0, 0, -0.35)
+linear_drag = 4000.0
+disturb_water = true
+
+[node name="Crate" type="RigidBody3D" parent="Floaters"]
+transform = Transform3D(0.9, 0, 0.436, 0, 1, 0, -0.436, 0, 0.9, 12, 0.3, 42)
+mass = 900.0
+can_sleep = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Crate"]
+shape = SubResource("CrateShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Crate"]
+mesh = SubResource("CrateMesh")
+
+[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Crate"]
+water_surface_path = NodePath("../../../Water")
+linear_drag = 4000.0
+disturb_water = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18

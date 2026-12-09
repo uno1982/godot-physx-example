@@ -98,6 +98,7 @@ viewport gizmo and inspector, then press Play.
 | --- | --- |
 | `lake.tscn`, `beach.tscn`, `round_pool.tscn` | `PhysXWaterSurface3D` with sample-point buoyant floaters (`demo/common/buoyant_body.gd`): `SPACE` drops more, left-click-drag shoves one to ripple the surface. |
 | `ocean_storm.tscn` | A boat on open ocean whose sea state changes during play: `1`-`3` calm / breezy / storm, `4` an automatic storm cycle; `W`/`S` throttle, `A`/`D` steer. |
+| `flowing_water.tscn` | `PhysXFlowingWater3D`: a river runs down a valley into a lake that spills into the sea past the grid's edge. Left mouse digs, middle mouse raises ground, and the water follows: cut a channel, dam the river. `F` pours water, `L` drops a log that the river carries off, `1`-`3` river off / normal / flood, `Tab` the boat on the lake. |
 
 **`vehicles/`**
 
