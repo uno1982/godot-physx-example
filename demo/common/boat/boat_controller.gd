@@ -32,6 +32,8 @@ var _idle := 0.0 # seconds since the mouse last moved the look
 func _ready() -> void:
 	add_to_group("hud_info")
 	_camera.top_level = true
+	# Moved every frame in _process (following the boat's interpolated transform), not per physics tick.
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.global_position = global_position - global_basis.z * camera_distance + Vector3.UP * camera_height
 	_camera.look_at(global_position + Vector3.UP * 0.5)
 
@@ -81,8 +83,9 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Follow behind along the boat's heading (flattened, so pitching and
-	# rolling don't swing the camera).
-	var fwd := global_basis.z
+	# rolling don't swing the camera). The interpolated transform: where the boat is drawn this frame.
+	var xf := get_global_transform_interpolated()
+	var fwd := xf.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized() if fwd.length_squared() > 1e-6 else Vector3.FORWARD
 	_idle += delta
@@ -94,11 +97,11 @@ func _process(delta: float) -> void:
 	var back := (-fwd).rotated(Vector3.UP, _orbit_yaw)
 	var reach := Vector2(camera_distance, camera_height).length()
 	var elevation := clampf(atan2(camera_height, camera_distance) + _orbit_pitch, -0.1, 1.45)
-	var eye := global_position + back * cos(elevation) * reach + Vector3.UP * sin(elevation) * reach
+	var eye := xf.origin + back * cos(elevation) * reach + Vector3.UP * sin(elevation) * reach
 	# Snappy while the mouse moves it, smoothed otherwise.
 	var follow := 20.0 if _idle < 0.25 else camera_follow
 	_camera.global_position = _camera.global_position.lerp(eye, clampf(follow * delta, 0.0, 1.0))
-	_camera.look_at(global_position + Vector3.UP * 0.5)
+	_camera.look_at(xf.origin + Vector3.UP * 0.5)
 
 func get_hud_text() -> String:
 	return "Boat: W/S throttle  A/D steer  mouse look (Esc release)  wheel zoom  Tab swap camera\nspeed %.1f m/s (%.0f km/h, %.0f mph)  throttle %+.2f  thrust %.0f N" % [
