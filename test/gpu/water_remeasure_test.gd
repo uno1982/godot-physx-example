@@ -114,6 +114,10 @@ func _step() -> void:
 		for w: Node3D in [_control, _kept, _frame]:
 			w.submit_impulse(w.global_position, 3.0, 1.0)
 		_late_wake_added()
+	if _t > RIPPLE_AT and _t < REMEASURE_AT:
+		# Heights nothing samples are read back less often: keep them fresh.
+		for w: Node3D in [_control, _kept, _frame]:
+			_at(w, OBSERVER)
 	if _t == REMEASURE_AT:
 		var before := absf(_at(_kept, OBSERVER * 0.4))
 		_check(before > 0.02, "a ripple before re-measuring: %.3f m" % before)

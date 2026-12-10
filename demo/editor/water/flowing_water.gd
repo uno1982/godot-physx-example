@@ -219,6 +219,8 @@ func _unhandled_input(p_event: InputEvent) -> void:
 			KEY_1, KEY_2, KEY_3:
 				_rate = p_event.keycode - KEY_1
 				_river_source.rate = RIVER_RATES[_rate]
+			KEY_C:
+				$Boat/Motor.follow_current = not $Boat/Motor.follow_current
 			KEY_R:
 				get_tree().reload_current_scene()
 			KEY_ESCAPE:
@@ -242,4 +244,4 @@ func _process(p_delta: float) -> void:
 			var at: Variant = _cursor()
 			if at != null:
 				_brush(at, (BRUSH_RATE if raise else -BRUSH_RATE) * p_delta)
-	_hud.text = "LMB drag a floater / dig   MMB raise   F pour water   L drop a log   1/2/3 river off/normal/flood   Tab boat   R reset\nWASD/Space/Ctrl fly   hold RMB look\nriver %.0f m3/s   water %.0f m3   %d fps" % [RIVER_RATES[_rate], _water.get_total_volume(), Engine.get_frames_per_second()]
+	_hud.text = "LMB drag a floater / dig   MMB raise   F pour water   L drop a log   1/2/3 river off/normal/flood   Tab boat   C boat follows the current: %s   R reset\nWASD/Space/Ctrl fly   hold RMB look\nriver %.0f m3/s   water %.0f m3   %d fps" % ["on" if $Boat/Motor.follow_current else "off", RIVER_RATES[_rate], _water.get_total_volume(), Engine.get_frames_per_second()]
