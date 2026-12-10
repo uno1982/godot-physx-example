@@ -183,7 +183,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.8, 48)
 
 [node name="Ball" type="RigidBody3D" parent="Floaters"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.3, 46)
-mass = 100.0
+mass = 450.0
 can_sleep = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Ball"]
@@ -194,7 +194,6 @@ mesh = SubResource("BallMesh")
 
 [node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Ball"]
 water_surface_path = NodePath("../../../Water")
-sample_points = PackedVector3Array(0.35, 0, 0, -0.35, 0, 0, 0, 0.35, 0, 0, -0.35, 0, 0, 0, 0.35, 0, 0, -0.35)
 linear_drag = 4000.0
 disturb_water = true
 

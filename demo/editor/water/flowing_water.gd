@@ -163,14 +163,6 @@ func _drop_log() -> void:
 	body.add_child(mi)
 	var buoy := PhysXBuoyancy3D.new()
 	buoy.disturb_water = true # ripples on the river, carried along with it
-	# Points all round the log, at three places along it: the default ones are on its underside, and a log rolls. The
-	# hull area lets it sink about 14 cm, what wood this light does: the river is barely deeper than the log is round.
-	var points := PackedVector3Array()
-	for along: float in [-1.0, 0.0, 1.0]:
-		for side: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.FORWARD, Vector3.BACK]:
-			points.append(Vector3(along, 0.0, 0.0) + side * shape.radius)
-	buoy.sample_points = points
-	buoy.hull_area = 3.5
 	# Drag through the water (N per m/s per m2): the default suits boats that drive; a log has nothing but the
 	# current, and takes it up in under a second with this. It also stops it bobbing.
 	buoy.linear_drag = 1500.0
