@@ -70,6 +70,9 @@ func _run() -> void:
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(1, 1, 1)
 	env.environment.ambient_light_energy = 0.6
+	# No reflections: the hair is found by its contrast with the background, and Godot 4.8 reflects a plain
+	# background color (4.7 reflected black), which washes it toward the background.
+	env.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	_root.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-30, 20, 0)
