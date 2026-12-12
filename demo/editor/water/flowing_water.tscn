@@ -1,28 +1,8 @@
 [gd_scene format=3 uid="uid://c1kfj0tuo5g5n"]
 
 [ext_resource type="Script" uid="uid://dy6r2gon5gs7y" path="res://demo/editor/water/flowing_water.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://d24864ovq4uhe" path="res://demo/common/textures/lens_dirt.png" id="3_71yt6"]
 [ext_resource type="PackedScene" uid="uid://be1f4f7bvq105" path="res://demo/common/boat/boat.tscn" id="boat"]
-
-[sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
-
-[sub_resource type="Sky" id="Sky_2"]
-sky_material = SubResource("Sky_1")
-
-[sub_resource type="Environment" id="Env_1"]
-background_mode = 2
-sky = SubResource("Sky_2")
-ambient_light_source = 3
-tonemap_mode = 3
-ssr_enabled = true
-ssao_enabled = true
-glow_enabled = true
-glow_normalized = true
-glow_bloom = 0.1
-fog_enabled = true
-fog_light_color = Color(0.6, 0.69, 0.79, 1)
-fog_sun_scatter = 0.12
-fog_density = 0.002
-fog_sky_affect = 0.3
 
 [sub_resource type="Shader" id="GroundShader"]
 code = "shader_type spatial;
@@ -111,7 +91,20 @@ void light() {
 "
 
 [sub_resource type="ShaderMaterial" id="GroundMat"]
+render_priority = 0
 shader = SubResource("GroundShader")
+shader_parameter/water_grid_center = Vector2(0, 0)
+shader_parameter/water_grid_size = 128.0
+shader_parameter/absorption_color = Color(0.012, 0.07, 0.12, 1)
+shader_parameter/absorption_density = 0.55
+shader_parameter/caustics_origin = Vector3(0, 0, 0)
+shader_parameter/caustics_light_right = Vector3(1, 0, 0)
+shader_parameter/caustics_light_up = Vector3(0, 0, 1)
+shader_parameter/caustics_sun_direction = Vector3(-0.35, -1, -0.25)
+shader_parameter/caustics_half_extent = 10.0
+shader_parameter/caustics_filter_radius = 1.5
+shader_parameter/caustics_surface_fade_depth = 0.4
+shader_parameter/caustic_strength = 1.5
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
 size = Vector2(128, 128)
@@ -141,81 +134,95 @@ roughness = 0.85
 material = SubResource("CrateMat")
 size = Vector3(1.6, 1, 1.6)
 
-[node name="FlowingWater" type="Node3D"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ul7oq"]
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_xic53"]
+sky_material = SubResource("ProceduralSkyMaterial_ul7oq")
+
+[sub_resource type="Environment" id="Environment_40vej"]
+background_mode = 2
+sky = SubResource("Sky_xic53")
+tonemap_mode = 2
+glow_enabled = true
+volumetric_fog_density = 0.001
+volumetric_fog_albedo = Color(0.98039216, 0.96862745, 0.9372549, 1)
+volumetric_fog_anisotropy = 0.48
+volumetric_fog_length = 27.61
+
+[sub_resource type="PhysXLensFlareSettings" id="PhysXLensFlareSettings_k2uye"]
+intensity = 0.2
+ghost_intensity = 0.13
+ghost_chroma_shift = 0.2
+ghost_scales = PackedFloat32Array(-2.51, 5.295, -5, 10, 0.7, -0.4, -0.625, -1.35)
+halo_intensity = 1.59
+halo_compression = 0.19
+halo_chroma_shift = -0.083
+
+[node name="FlowingWater" type="Node3D" unique_id=1525255962]
 script = ExtResource("1")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env_1")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.7, -0.49, 0.52, 0, 0.73, 0.68, -0.71, -0.48, 0.51, 0, 20, 0)
-shadow_enabled = true
-directional_shadow_max_distance = 250.0
-
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2092872648]
 transform = Transform3D(0.8, -0.27, 0.53, 0, 0.89, 0.45, -0.6, -0.36, 0.71, 34, 26, 62)
 current = true
 far = 1000.0
 
-[node name="Ground" type="StaticBody3D" parent="."]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=99809006]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=1535204775]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=96799545]
 material_override = SubResource("GroundMat")
 custom_aabb = AABB(-64, -10, -64, 128, 30, 128)
 mesh = SubResource("GroundMesh")
 
-[node name="Water" type="PhysXFlowingWater3D" parent="."]
-cell_size = 0.5
-body_ripple_damping = 0.6
+[node name="Water" type="PhysXFlowingWater3D" parent="." unique_id=41205884]
 edge_mode = 2
+body_ripple_damping = 0.6
 
-[node name="RiverSource" type="PhysXWaterSource3D" parent="Water"]
+[node name="RiverSource" type="PhysXWaterSource3D" parent="Water" unique_id=1846708288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 3, -56)
 rate = 6.0
 radius = 3.0
 
-[node name="Boat" parent="." instance=ExtResource("boat")]
+[node name="Boat" parent="." unique_id=1123422605 instance=ExtResource("boat")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.8, 48)
 
-[node name="Floaters" type="Node3D" parent="."]
+[node name="Floaters" type="Node3D" parent="." unique_id=267383940]
 
-[node name="Ball" type="RigidBody3D" parent="Floaters"]
+[node name="Ball" type="RigidBody3D" parent="Floaters" unique_id=194898579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.3, 46)
 mass = 450.0
 can_sleep = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Ball"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Ball" unique_id=342672310]
 shape = SubResource("BallShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Ball"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Ball" unique_id=1381196376]
 mesh = SubResource("BallMesh")
 
-[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Ball"]
+[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Ball" unique_id=542222027]
 water_surface_path = NodePath("../../../Water")
 linear_drag = 4000.0
-disturb_water = true
 
-[node name="Crate" type="RigidBody3D" parent="Floaters"]
+[node name="Crate" type="RigidBody3D" parent="Floaters" unique_id=86091179]
 transform = Transform3D(0.9, 0, 0.436, 0, 1, 0, -0.436, 0, 0.9, 12, 0.3, 42)
 mass = 900.0
 can_sleep = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Crate"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floaters/Crate" unique_id=962955228]
 shape = SubResource("CrateShape")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Crate"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floaters/Crate" unique_id=861980097]
 mesh = SubResource("CrateMesh")
 
-[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Crate"]
+[node name="PhysXBuoyancy3D" type="PhysXBuoyancy3D" parent="Floaters/Crate" unique_id=938937196]
 water_surface_path = NodePath("../../../Water")
 linear_drag = 4000.0
-disturb_water = true
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=907226153]
 
-[node name="Label" type="Label" parent="HUD"]
+[node name="Label" type="Label" parent="HUD" unique_id=1574390051]
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 900.0
@@ -224,3 +231,42 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=656576850]
+environment = SubResource("Environment_40vej")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1407731420]
+transform = Transform3D(-0.8, 0.38567257, -0.45962667, 0, 0.7660445, 0.64278764, 0.59999996, 0.51423013, -0.6128356, -30, 29, -40)
+light_color = Color(1, 0.86211413, 0.66704726, 1)
+light_energy = 1.3638918
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+shadow_opacity = 0.9048043
+
+[node name="LensDirt" type="PhysXLensDirt3D" parent="Sun" unique_id=584768866]
+transform = Transform3D(-1, 0, 0, 0, 0.990268, 0.139173, 0, 0.139173, -0.990268, 0, 0, 0)
+dirt_texture = ExtResource("3_71yt6")
+intensity = 8.79
+threshold = 0.26
+
+[node name="LensFlare" type="PhysXLensFlare3D" parent="Sun" unique_id=2086438767]
+transform = Transform3D(-1, 0, 0, 0, 0.990268, 0.139173, 0, 0.139173, -0.990268, 0, 0, 0)
+settings = SubResource("PhysXLensFlareSettings_k2uye")
+
+[node name="PhysXLightShafts3D" type="PhysXLightShafts3D" parent="Sun" unique_id=486331048]
+ray_length = 1.5
+edge_fade = 0.2
+shaft_bloom_scale = 1.37
+shaft_bloom_tint = Color(1, 0.8156863, 0.35686275, 1)
+
+[node name="GI" type="PXTGI3D" parent="." unique_id=261228713]
+rays_per_texel = 2
+
+[node name="PhysXSkyAtmosphere3D" type="PhysXSkyAtmosphere3D" parent="." unique_id=501907967]
+sun = NodePath("../Sun")
+environment = NodePath("../WorldEnvironment")
+sky_intensity = 5.86
+sun_disk_size = 1.687
+sun_disk_intensity = 0.5
+volumetric_clouds = true
+cloud_shadow_strength = 1.0
