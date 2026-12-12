@@ -16,7 +16,8 @@ editor binary. `project.godot` already selects the PhysX backend:
 
 The engine module itself lives in
 [uno1982/godot](https://github.com/uno1982/godot), `modules/godot_physx`, on
-the `feature/physx5-module` branch.
+the `feature/physx5-module` branch, which is on Godot 4.8. For Godot 4.7 use
+the `physx5-4.7` branch of both repositories (fixes only).
 
 The tests and the runtime demos (`demo/cpu/`, `demo/gpu/`) are grouped by what
 they need:
