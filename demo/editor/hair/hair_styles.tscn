@@ -12,6 +12,7 @@ background_color = Color(0.32, 0.35, 0.4, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.72, 1)
 ambient_light_energy = 0.45
+reflected_light_source = 1
 tonemap_mode = 2
 
 [sub_resource type="CapsuleShape3D" id="Shape_shoulders"]
