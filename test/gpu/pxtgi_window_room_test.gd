@@ -3,10 +3,12 @@ extends SceneTree
 # PXTGI3D in a room lit only by the sky through one window (user report, 0.2.0: an overcast interior was dark, blotchy
 # and flickering). A closed 6 x 3 x 6 m box, its walls the collision shapes, a 1.5 x 1.2 m window in one wall, no lights,
 # a fixed exposure; the camera looks at the far wall with the window behind it. Three phases:
-#   1. a panel in the window (sealed): the room's own level;
-#   2. the window open: the room takes the sky's light that comes in (over six times the sealed level), steadily (the
+#   1. a panel in the window (sealed): black;
+#   2. the window open: the room takes the sky's light that comes in (the sealed room under 1% of it), steadily (the
 #      mean frame-to-frame change of the view under 3% of its brightness);
-#   3. the window shut again: back near the sealed level within 10 s (under twice it).
+#   3. the window shut again: nearly black within 10 s (under 5% of the open level).
+# Hit fractions stored into half floats rounded down left a thousandth of the sky in the sealed room (7.5% of the open
+# level).
 # Where a texel's rays miss, Godot's ambient light (the sky's) takes their share. 0.2.0 kept that share to the range this
 # frame's rays around the texel showed: in a room where a ray in a hundred gets out, most frames none around a texel
 # did, and the sky's light was wiped (phase 2: 4.6x the sealed level, the view changing 8.7% a frame; now 13.5x and
@@ -137,7 +139,7 @@ func _process(_d: float) -> bool:
 			if _phase_t == SETTLE + NOISE_FRAMES:
 				_open = _mean_sum / NOISE_FRAMES
 				var change: float = (_step_sum / maxi(_steps, 1)) / maxf(_open, 1e-6)
-				_check(_open > 6.0 * _sealed, "open, the room takes the sky's light: %.5f (> 6 x sealed %.5f)" % [_open, _sealed])
+				_check(_open > 0.004 and _sealed < 0.01 * _open, "open, the room takes the sky's light: %.5f (> 0.004), sealed it takes none: %.5f (< 1%% of it)" % [_open, _sealed])
 				_check(change < 0.03, "open, steady: mean frame-to-frame change %.1f%% of its brightness (< 3%%)" % (100.0 * change))
 				_panel = _box(Vector3(0.3, 1.3, 1.6), Vector3(3.15, 1.6, 0))
 				_phase = 2
@@ -145,6 +147,6 @@ func _process(_d: float) -> bool:
 		2:
 			if _phase_t == SHUT:
 				var shut := _mean(_sample())
-				_check(shut < 2.0 * _sealed, "shut again, back near the sealed level after 10 s: %.5f (< 2 x sealed %.5f)" % [shut, _sealed])
+				_check(shut < 0.05 * _open, "shut again, nearly black after 10 s: %.5f (< 5%% of open)" % shut)
 				quit(0 if _ok else 1)
 	return false
