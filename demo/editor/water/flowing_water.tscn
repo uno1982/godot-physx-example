@@ -179,6 +179,7 @@ mesh = SubResource("GroundMesh")
 [node name="Water" type="PhysXFlowingWater3D" parent="." unique_id=41205884]
 edge_mode = 2
 body_ripple_damping = 0.6
+layers = 524289
 
 [node name="RiverSource" type="PhysXWaterSource3D" parent="Water" unique_id=1846708288]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 3, -56)
@@ -258,6 +259,14 @@ ray_length = 1.5
 edge_fade = 0.2
 shaft_bloom_scale = 1.37
 shaft_bloom_tint = Color(1, 0.8156863, 0.35686275, 1)
+
+[node name="WaterReflection" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+max_distance = 300.0
+size = Vector3(140, 80, 140)
+origin_offset = Vector3(0, -6, 36)
+ambient_mode = 0
+reflection_mask = 524288
 
 [node name="GI" type="PXTGI3D" parent="." unique_id=261228713]
 rays_per_texel = 2
