@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://demo/editor/cloth/cloth_ball.gd" id="1"]
 
@@ -47,6 +47,15 @@ size = Vector3(30, 20, 20)
 cull_mode = 2
 albedo_color = Color(0.25, 0.45, 0.8, 1)
 roughness = 0.85
+
+[sub_resource type="SphereMesh" id="HandMesh"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Hand_1"]
+albedo_color = Color(1, 0.75, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.1, 1)
 
 [node name="ClothGpuShowcase" type="Node3D"]
 script = ExtResource("1")
@@ -121,6 +130,15 @@ bend_stiffness = 0.12
 wind_turbulence = 0.7
 pin_mode = 4
 wind_area = NodePath("../Wind")
+
+[node name="Hand" type="PhysXClothGrabber3D" parent="."]
+cloth = NodePath("../Sheet")
+radius = 0.15
+
+[node name="Marker" type="MeshInstance3D" parent="Hand"]
+visible = false
+material_override = SubResource("Hand_1")
+mesh = SubResource("HandMesh")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

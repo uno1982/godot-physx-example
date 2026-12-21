@@ -14,6 +14,8 @@ extends Node3D
 #   N     wind on/off (a gusty breeze across the circle; a wind vector, no rebuild)
 #   T     the garments' look: the built-in one, or your own material (render_material, one ShaderMaterial shared by
 #         both: cloth_own_material.gdshader; swapped live, no rebuild)
+#   H     hold the hem: two Marker3D on the skirt's front hem (children of the character) become the skirt's attachments,
+#         and an AnimationPlayer lifts them and lets them down again; H again lets go (each rebuilds the skirt)
 
 const ANIMS := [
 	["Idle", 0.0],
@@ -53,6 +55,8 @@ var _skel: Skeleton3D
 var _gizmos: Array = [] # [MeshInstance3D, PhysicalBone3D, CollisionShape3D, bone]
 var _show_colliders := false
 var _own_material: ShaderMaterial # null = the built-in look
+var _hem: Array[Marker3D] = [] # the hem's two holds while H is on
+var _hem_player: AnimationPlayer
 
 func _ready() -> void:
 	_ap = character.find_children("*", "AnimationPlayer", true, false)[0]
@@ -155,8 +159,8 @@ func _process(delta: float) -> void:
 		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		RenderTime.cpu_gpu(_viewport_rid)]
-	_hud.text = "Character cloth -- PhysXSkinnedCloth3D (compute shaders, any GPU)\n1-7 animation   C cloth on/off   M move/stay   F follow/fly (WASD + RMB)   R reset   B leg boxes   V colliders   T look   N wind\n%s   cloth %s   wind %s   legs: %s   look: %s   %d particles   FPS %d%s" % [
-		ANIMS[_anim][0], "ON" if _cloth_on() else "OFF", "ON" if _wind_on else "OFF", "boxes" if _boxes else "capsules", "own material" if _own_material else "built-in", particles, Engine.get_frames_per_second(), timing]
+	_hud.text = "Character cloth -- PhysXSkinnedCloth3D (compute shaders, any GPU)\n1-7 animation   C cloth on/off   M move/stay   F follow/fly (WASD + RMB)   R reset   B leg boxes   V colliders   T look   N wind   H hold the hem\n%s   cloth %s   wind %s   hem %s   legs: %s   look: %s   %d particles   FPS %d%s" % [
+		ANIMS[_anim][0], "ON" if _cloth_on() else "OFF", "ON" if _wind_on else "OFF", "held" if not _hem.is_empty() else "free", "boxes" if _boxes else "capsules", "own material" if _own_material else "built-in", particles, Engine.get_frames_per_second(), timing]
 
 func _cloth_on() -> bool:
 	return not _cloths.is_empty() and _cloths[0].is_inside_tree()
@@ -182,9 +186,64 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_material()
 		elif k == KEY_N:
 			_toggle_wind()
+		elif k == KEY_H:
+			_toggle_hem()
 		elif k == KEY_R:
 			for c in _cloths:
 				c.reset()
+
+# The skirt held at its front hem by two markers an AnimationPlayer lifts: PhysXSkinnedCloth3D.attachments.
+func _toggle_hem() -> void:
+	var skirt: PhysXSkinnedCloth3D = character.get_node("SkirtCloth")
+	if not _hem.is_empty():
+		skirt.attachments = []
+		for m in _hem:
+			m.queue_free()
+		_hem.clear()
+		_hem_player.queue_free()
+		_hem_player = null
+		return
+	# The hem's front corners, from the skirt's mesh (the character's space; glTF characters face +Z).
+	var verts: PackedVector3Array = (character.get_node("Skirt") as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var low := INF
+	for v in verts:
+		low = minf(low, v.y)
+	var holds := [Vector3(), Vector3()]
+	var best := [-INF, -INF]
+	for v in verts:
+		if v.y > low + 0.03:
+			continue
+		for side in 2:
+			var score := v.z + (v.x if side == 0 else -v.x) * 0.6
+			if score > best[side]:
+				best[side] = score
+				holds[side] = v
+	var anim := Animation.new()
+	anim.length = 3.0
+	anim.loop_mode = Animation.LOOP_LINEAR
+	var paths: Array[NodePath] = []
+	for side in 2:
+		var m := Marker3D.new()
+		m.name = "HemHold%d" % side
+		m.position = holds[side]
+		character.add_child(m)
+		_hem.append(m)
+		paths.append(skirt.get_path_to(m))
+		var t := anim.add_track(Animation.TYPE_VALUE)
+		anim.track_set_path(t, NodePath("%s:position" % m.name))
+		anim.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC)
+		var lifted: Vector3 = holds[side] + Vector3(0.0, 0.55, 0.2)
+		for key in [[0.0, holds[side]], [1.2, lifted], [1.8, lifted], [3.0, holds[side]]]:
+			anim.track_insert_key(t, key[0], key[1])
+	var lib := AnimationLibrary.new()
+	lib.add_animation("lift", anim)
+	_hem_player = AnimationPlayer.new()
+	character.add_child(_hem_player)
+	_hem_player.root_node = _hem_player.get_path_to(character)
+	_hem_player.add_animation_library("", lib)
+	skirt.attachment_radius = 0.08
+	skirt.attachments = paths
+	_hem_player.play("lift")
 
 func _toggle_wind() -> void:
 	_wind_on = not _wind_on
