@@ -102,6 +102,7 @@ func _build_world() -> void:
 	_col_box(door, Vector3(2, 2.8, 0.15))
 	door.position = Vector3(-4.9, 1.5, -4)
 	door.mass = 20.0
+	door.collision_mask = SCANS_DEBRIS
 	add_child(door)
 	var hinge := HingeJoint3D.new()
 	hinge.position = Vector3(-6, 1.5, -4)
@@ -121,6 +122,7 @@ func _build_world() -> void:
 		_col_box(bob, Vector3(0.5, 0.5, 0.5))
 		bob.position = Vector3(-2 + i * 1.0, 2.5, 6)
 		bob.mass = 2.0
+		bob.collision_mask = SCANS_DEBRIS
 		add_child(bob)
 		var pin := PinJoint3D.new()
 		pin.position = Vector3(-2 + i * 1.0, 5, 6)
@@ -148,6 +150,7 @@ func _build_chain(top: Vector3, links: int) -> void:
 		var pos := top - Vector3(0, (i + 0.5) * link_h, 0)
 		seg.position = pos
 		seg.mass = 2.0
+		seg.collision_mask = SCANS_DEBRIS
 		add_child(seg)
 		var j := PinJoint3D.new()
 		j.position = top - Vector3(0, i * link_h, 0)
@@ -203,7 +206,7 @@ func _reset_scene() -> void:
 		_pile_mm.set_instance_color(i, Color.from_hsv(fmod(0.05 + i * 0.0007, 1.0), 0.5, 0.95))
 
 	_build_destructible_towers()
-	_fp.spawn_ragdoll.call_deferred(Vector3(0, 0, 2))
+	(func() -> void: _scan_debris(_fp.spawn_ragdoll(Vector3(0, 0, 2)))).call_deferred()
 
 func _build_destructible_towers() -> void:
 	if not ClassDB.class_exists("PhysXDestructible3D"):
@@ -293,9 +296,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			_fp.fire_ragdoll()
+			_scan_debris(_fp.fire_ragdoll())
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_fire_ball()
+
+# The world's bodies (door, pendulums, chains, balls, ragdolls) also scan the debris layer, so the pile and the towers
+# push them and slow them: a body is pushed only by layers in its own mask.
+const SCANS_DEBRIS := 1 | FirstPersonCharacter.DEBRIS_LAYER
+
+
+func _scan_debris(parts: Array) -> void:
+	for p in parts:
+		p.collision_mask = SCANS_DEBRIS
+
 
 const BLAST_RADIUS := 8.0
 const BLAST_SPEED := 22.0 # peak added speed (m/s) at the blast centre
@@ -312,6 +325,7 @@ func _fire_ball() -> void:
 	sh.radius = 0.35
 	cs.shape = sh
 	ball.add_child(cs)
+	ball.collision_mask = SCANS_DEBRIS
 	ball.contact_monitor = true
 	ball.max_contacts_reported = 4
 	_spawn_root.add_child(ball)
