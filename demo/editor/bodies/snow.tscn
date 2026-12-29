@@ -287,6 +287,7 @@ mesh = SubResource("HeadMesh")
 
 [node name="Snowball" type="RigidBody3D" parent="." unique_id=1010011163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -40, 0)
+collision_mask = 13
 mass = 3.0
 gravity_scale = 0.0
 continuous_cd = true
