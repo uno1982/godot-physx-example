@@ -36,6 +36,7 @@ const MESH_N := 200
 @onready var _char: RigidBody3D = $Player
 @onready var _char_mesh: Node3D = $Player/Skin
 @onready var _ball: RigidBody3D = $Snowball
+@onready var _ball_mesh: MeshInstance3D = $Snowball/MeshInstance3D
 @onready var _cam: Camera3D = $Camera3D
 @onready var _hud: Label = $HUD/Label
 @onready var _ground_mat: ShaderMaterial = $Ground/MeshInstance3D.material_override
@@ -55,6 +56,7 @@ var _map: Image
 var _map_tex: ImageTexture
 var _map_dirty := false
 var _refill_accum := 0.0
+var _ball_sink := 0.0
 
 
 func _ready() -> void:
@@ -150,6 +152,13 @@ func _stamp(world_pos: Vector3, radius_m: float, strength: float) -> void:
 			if w > _map.get_pixel(x, y).r:
 				_map.set_pixel(x, y, Color(w, 0, 0))
 	_map_dirty = true
+
+
+func _trail_at(world_pos: Vector3) -> float:
+	var uv := Vector2(world_pos.x, world_pos.z) / FIELD_SIZE + Vector2(0.5, 0.5)
+	if uv.x < 0.0 or uv.x >= 1.0 or uv.y < 0.0 or uv.y >= 1.0:
+		return 0.0
+	return _map.get_pixel(int(uv.x * MAP_RES), int(uv.y * MAP_RES)).r
 
 
 func _refill(delta: float) -> void:
@@ -291,6 +300,13 @@ func _process(delta: float) -> void:
 	var speed := Vector2(_char.linear_velocity.x, _char.linear_velocity.z).length()
 	_char_mesh.rotation.y = _face
 	_char_mesh.rotation.x = lerp(_char_mesh.rotation.x, clampf(speed * 0.04, 0.0, 0.3), 8.0 * delta)
+
+	# The trail sinks the drawn snow, not the collision ground: on the ground, the ball's mesh sinks into its own dent.
+	var bp := _ball.global_position
+	var on_ground := clampf(1.0 - (bp.y - 0.22 - _ground_y(bp.x, bp.z)) / 0.1, 0.0, 1.0)
+	var sink := _trail_at(bp) * float(_ground_mat.get_shader_parameter("dent_depth")) * on_ground
+	_ball_sink = lerpf(_ball_sink, sink, 1.0 - pow(0.001, delta))
+	_ball_mesh.global_position = bp + Vector3.DOWN * _ball_sink
 
 	if _ball.position.y < -20.0 and _ball.gravity_scale > 0.0:
 		_ball.gravity_scale = 0.0
