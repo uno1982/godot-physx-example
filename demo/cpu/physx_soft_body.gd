@@ -312,7 +312,8 @@ func _roll_ball() -> void:
 	_ball.gravity_scale = 1.0
 	_ball.linear_velocity = Vector3(0, 0, -6)
 	_ball.angular_velocity = Vector3.ZERO
-	_ball.global_position = Vector3(randf_range(-2, 2), 8.5, 1.0)
+	# Into the hopper, where the blobs spawn, so it rolls the whole course.
+	_ball.global_position = Vector3(randf_range(-1.2, 1.2), _spawn_y + 1.0, _spawn_z)
 
 const KILL_Y := -30.0 # anything below the whole course is gone
 
