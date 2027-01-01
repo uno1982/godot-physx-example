@@ -5,10 +5,10 @@ extends SceneTree
 # soft bodies float without gravity; A takes the impulse on one point, B at its
 # center. After the body has carried the push through, A's center must move at
 # about B's speed (it moved at about 1/N of it when the point's velocity change
-# used the whole body's mass). The impulse stays small enough that the kicked
-# point stays under the solver's 12 m/s speed cap, which clips harder pokes.
+# used the whole body's mass). A hard poke: the point alone takes it at about
+# 300 m/s, which a low per-point speed cap would clip.
 
-const IMPULSE := Vector3(0.1, 0, 0) # total_mass 2 -> 0.05 m/s
+const IMPULSE := Vector3(2.0, 0, 0) # total_mass 2 -> 1 m/s
 
 var _a: SoftBody3D
 var _b: SoftBody3D
@@ -66,7 +66,7 @@ func _physics_process(_d: float) -> bool:
 		var va := (_center_x(_a) - _a_x0) / dt
 		var vb := (_center_x(_b) - _b_x0) / dt
 		print("[soft_impulse] point-impulse body %.3f m/s, central-impulse body %.3f m/s" % [va, vb])
-		var ok := is_finite(va) and vb > 0.03 and va > 0.8 * vb and va < 1.25 * vb
+		var ok := is_finite(va) and vb > 0.5 and va > 0.8 * vb and va < 1.25 * vb
 		print("PASS" if ok else "FAIL")
 		quit(0 if ok else 1)
 	return false

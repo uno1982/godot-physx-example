@@ -287,7 +287,7 @@ func _spawn_wave(n: int, reset: bool = true) -> void:
 		var layer := i / (per_layer * per_layer)
 		var rem := i % (per_layer * per_layer)
 		sb.position = Vector3(
-			(rem % per_layer - per_layer * 0.5) * 1.0 + randf_range(-0.06, 0.06),
+			(rem % per_layer - (per_layer - 1) * 0.5) * 1.0 + randf_range(-0.06, 0.06),
 			_spawn_y + layer * 1.0,
 			_spawn_z - (rem / per_layer) * 1.0 + randf_range(-0.15, 0.15))
 		_stage.add_child(sb)
