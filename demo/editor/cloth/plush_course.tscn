@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bwnn0tbo3442k"]
 
-[ext_resource type="Script" path="res://demo/editor/cloth/plush_course.gd" id="1_mothv"]
-[ext_resource type="Shader" path="res://demo/common/materials/clear_glass.gdshader" id="2_g7nvk"]
-[ext_resource type="Script" path="res://demo/editor/cloth/spinner.gd" id="3_f8udx"]
-[ext_resource type="Script" path="res://demo/editor/cloth/press.gd" id="4_rwxds"]
-[ext_resource type="Script" path="res://demo/editor/cloth/pendulum.gd" id="5_4e0q3"]
+[ext_resource type="Script" uid="uid://blwa2v7rsxxfs" path="res://demo/editor/cloth/plush_course.gd" id="1_mothv"]
+[ext_resource type="Shader" uid="uid://c8utt1ns5xif3" path="res://demo/common/materials/clear_glass.gdshader" id="2_g7nvk"]
+[ext_resource type="Script" uid="uid://bv0hp2m5rmudt" path="res://demo/editor/cloth/spinner.gd" id="3_f8udx"]
+[ext_resource type="Script" uid="uid://dgfpabkx7p27v" path="res://demo/editor/cloth/press.gd" id="4_rwxds"]
+[ext_resource type="Script" uid="uid://s4dxk0pmtvsq" path="res://demo/editor/cloth/pendulum.gd" id="5_4e0q3"]
 
 [sub_resource type="Environment" id="Environment_p4fy8"]
 background_mode = 1
@@ -219,13 +219,13 @@ size = Vector3(3.7947335, 0.32, 2)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vwhk3"]
 render_priority = 0
 shader = ExtResource("2_g7nvk")
-shader_parameter/tint = null
-shader_parameter/bend = null
-shader_parameter/color_split = null
-shader_parameter/density = null
-shader_parameter/glow = null
-shader_parameter/studio = null
-shader_parameter/bevel = null
+shader_parameter/tint = Color(0.68, 0.95, 1, 1)
+shader_parameter/bend = 0.35
+shader_parameter/color_split = 0.12
+shader_parameter/density = 0.8
+shader_parameter/glow = Color(0.1, 0.42, 0.5, 1)
+shader_parameter/studio = 1.1
+shader_parameter/bevel = 0.09
 metadata/pxtgi_albedo = Color(0.7, 0.9, 0.9, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_yjdi7"]
@@ -948,9 +948,9 @@ environment = SubResource("Environment_p4fy8")
 transform = Transform3D(0.88294756, -0.31413782, 0.34888536, 0, 0.7431448, 0.6691306, -0.46947157, -0.59080726, 0.6561579, 0, 0, 0)
 light_color = Color(1, 0.95, 0.87, 1)
 light_energy = 1.5
-light_angular_distance = 1.5
+light_angular_distance = 0.5
 shadow_enabled = true
-directional_shadow_max_distance = 40.0
+directional_shadow_max_distance = 20.0
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=390852048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 31.9, 7.5)
@@ -4901,7 +4901,7 @@ offset_left = 16.0
 offset_top = 12.0
 offset_right = 16.0
 offset_bottom = 12.0
-theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 19

@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	# In the pit for a while: send the next one.
-	if _plushes.back().get_center().y < 1.6:
+	if _plushes.back().get_center().y < 2.4:
 		_rest_time += delta
 		if _rest_time > 5.0:
 			_drop()

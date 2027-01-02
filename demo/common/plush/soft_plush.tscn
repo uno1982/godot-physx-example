@@ -26,6 +26,7 @@ linear_stiffness = 0.05
 pressure_coefficient = 60.0
 ray_pickable = false
 script = ExtResource("2_rt3bk")
+metadata/physx_soft_solid = true
 
 [node name="Skin" type="MeshInstance3D" parent="." unique_id=1039070691]
 material_override = SubResource("ShaderMaterial_4u4mq")
