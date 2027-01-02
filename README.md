@@ -83,6 +83,7 @@ viewport gizmo and inspector, then press Play.
 | `character_cloth.tscn` | The mannequin in a long skirt and a cape, each a `PhysXSkinnedCloth3D` (compute shaders, any GPU), animating around a circle so the cloth reacts to real movement; `1`-`7` switch animations. |
 | `cloth_wind.tscn` | One gusting `Area3D` driving `PhysXCloth3D` flags and banners and the mannequin's skirt and cape (`wind_area`), with tumbling crates and drifting leaves. Walkable; `F` toggles the wind, `[` `]` set the gusts, `1`-`4` switch animations. |
 | `soft_body.tscn` | Stock `SoftBody3D` blobs (sphere, subdivided box) on the PhysX backend — select one to paint pinned vertices with its gizmo and tune `pressure_coefficient` / `linear_stiffness` / `total_mass` in the inspector. Press Play, `SPACE` drops a heavy ball on them. |
+| `plush_course.tscn` | The Godot Plush as a soft body going down a toy workshop: a glass slide and glass pegs, a roller conveyor under glass presses, glass pendulums, pinwheels, a wringer narrower than its head, a paddle wheel and a ball pit, lit by `PXTGI3D`. The plush is sewn from separate pieces, so PhysX simulates a closed low-poly shape around it and a shader draws the detailed plush on that (`demo/common/plush/soft_plush.tscn`). `SPACE` drops another, `C` switches the camera, `H` hides the text. Made for the GPU solver (NVIDIA): a CPU soft body is a hollow skin, so there the limbs fold in and the plush can get stuck on the way. Plush model by FR3NKD (CC0). |
 
 **`fluid/`**
 

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://demo/common/plush/plush_body.res" id="1_p714e"]
+[ext_resource type="Script" path="res://demo/common/plush/soft_plush.gd" id="2_rt3bk"]
+[ext_resource type="Shader" path="res://demo/common/plush/plush_skin.gdshader" id="3_jvgdl"]
+[ext_resource type="Texture2D" path="res://demo/common/plush/godot_plush_godot_plush_basecolor.jpg" id="4_8m7t6"]
+[ext_resource type="Texture2D" path="res://demo/common/plush/godot_plush_godot_plush_normal.jpg" id="5_ek6tn"]
+[ext_resource type="Texture2D" path="res://demo/common/plush/godot_plush_godot_plush_roughness.jpg" id="6_bl4u8"]
+[ext_resource type="ArrayMesh" path="res://demo/common/plush/plush_skin.res" id="7_em2hk"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4u4mq"]
+render_priority = 0
+shader = ExtResource("3_jvgdl")
+shader_parameter/simulated = null
+shader_parameter/blend = null
+shader_parameter/albedo_texture = ExtResource("4_8m7t6")
+shader_parameter/normal_texture = ExtResource("5_ek6tn")
+shader_parameter/roughness_texture = ExtResource("6_bl4u8")
+shader_parameter/fuzz = null
+
+[node name="SoftPlush" type="SoftBody3D" unique_id=257052137]
+mesh = ExtResource("1_p714e")
+simulation_precision = 20
+total_mass = 4.0
+linear_stiffness = 0.05
+pressure_coefficient = 60.0
+ray_pickable = false
+script = ExtResource("2_rt3bk")
+
+[node name="Skin" type="MeshInstance3D" parent="." unique_id=1039070691]
+material_override = SubResource("ShaderMaterial_4u4mq")
+mesh = ExtResource("7_em2hk")
